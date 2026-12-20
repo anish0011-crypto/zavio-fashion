@@ -3,11 +3,15 @@
   "version": "1.0.0",
   "description": "Zavio Fashion - Premium MERN Stack Garments E-Commerce Platform",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -n \"API,WEB\" -c \"yellow,cyan\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "server": "npm run dev --prefix server",
     "client": "npm run dev --prefix client",
-    "build": "npm run build --prefix client",
+    "postinstall": "npm install --prefix server --no-audit --no-fund && npm install --prefix client --include=dev --no-audit --no-fund && npm run build --prefix client",
+    "build": "npm install --prefix server --no-audit --no-fund && npm install --prefix client --include=dev --no-audit --no-fund && npm run build --prefix client",
     "seed": "npm run seed --prefix server",
     "start": "npm start --prefix server"
   },

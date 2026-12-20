@@ -1,4 +1,5 @@
-import dotenv from 'dotenv';
+import dotenv from './dotenv';
+require('dotenv').config();
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { ensureSeeded } from './data/seed.js';
