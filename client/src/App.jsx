@@ -41,12 +41,12 @@ export default function App() {
             <GeofenceProvider>
               <NotificationProvider>
                 <CartProvider>
-                  <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#141414]">
+                  <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#FAF8F5] text-[#141414]">
                     <Navbar />
                     <CartDrawer />
                     <GeofenceModal />
                     <LiveNotificationBanner />
-                    <main className="flex-1">
+                    <main className="flex-1 w-full min-w-0 overflow-x-clip">
                       <Routes>
                         <Route path="/" element={<HomePage />} />
                         <Route path="/shop" element={<ShopPage />} />

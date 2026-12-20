@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api from '../services/api';
+import api, { API_ORIGIN } from '../services/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
@@ -49,7 +49,7 @@ export const NotificationProvider = ({ children }) => {
     if (token) params.set('token', token);
     if (email) params.set('email', email);
 
-    const es = new EventSource(`/api/notifications/stream?${params.toString()}`);
+    const es = new EventSource(`${API_ORIGIN}/api/notifications/stream?${params.toString()}`);
 
     es.onmessage = (event) => {
       try {

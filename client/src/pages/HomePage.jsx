@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Truck, RefreshCw, Scissors } from 'lucide-react';
-import api from '../services/api';
+import api, { resolveMediaUrl } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 
@@ -48,9 +48,9 @@ export default function HomePage() {
   return (
     <div>
       {/* 1. Editorial Full-Bleed Hero */}
-      <section className="relative min-h-[82vh] sm:min-h-[88vh] flex items-end pb-14 sm:pb-20 overflow-hidden bg-[#141414]">
+      <section className="relative min-h-[76vh] sm:min-h-[85vh] flex items-end pb-12 sm:pb-20 overflow-hidden bg-[#141414] w-full">
         <img
-          src={settings.heroImage || '/images/lookbook-silk.jpg'}
+          src={resolveMediaUrl(settings.heroImage, '/images/lookbook-silk.jpg')}
           alt="Zavio Fashion Editorial Collection"
           className="absolute inset-0 w-full h-full object-cover object-top opacity-85"
         />
@@ -116,7 +116,7 @@ export default function HomePage() {
               className="group relative aspect-[16/10] sm:aspect-[4/5] overflow-hidden bg-[#EDE8E0]"
             >
               <img
-                src={cat.image}
+                src={resolveMediaUrl(cat.image)}
                 alt={cat.name}
                 loading="lazy"
                 className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
@@ -150,7 +150,7 @@ export default function HomePage() {
             </div>
 
             {/* Category Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full max-w-full min-w-0">
               {FILTER_TABS.map((tab) => (
                 <button
                   key={tab}
@@ -202,7 +202,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-[#141414] text-[#FAF8F5] overflow-hidden">
           <div className="lg:col-span-6 aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] overflow-hidden">
             <img
-              src={settings.lookbookImage || '/images/prod-ivory-dress.jpg'}
+              src={resolveMediaUrl(settings.lookbookImage, '/images/prod-ivory-dress.jpg')}
               alt="Zavio Silk and Flax Atelier"
               loading="lazy"
               className="w-full h-full object-cover object-top"

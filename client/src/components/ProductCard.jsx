@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
-import { formatPrice } from '../services/api';
+import { formatPrice, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
@@ -15,7 +15,7 @@ export default function ProductCard({ product }) {
   const [selectedSize, setSelectedSize] = useState(firstInStockSize);
 
   const wishlisted = isWishlisted(product._id);
-  const primaryImg = product.images?.[0]?.url || '/images/prod-ivory-dress.jpg';
+  const primaryImg = resolveMediaUrl(product.images?.[0]?.url);
   const discountPct =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)

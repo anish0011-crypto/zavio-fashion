@@ -1,7 +1,17 @@
 import axios from 'axios';
 
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export const resolveMediaUrl = (url, fallback = '/images/prod-ivory-dress.jpg') => {
+  const target = url || fallback;
+  if (target.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${target}`;
+  }
+  return target;
+};
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_ORIGIN ? `${API_ORIGIN}/api` : '/api',
   headers: {
     'Content-Type': 'application/json',
   },

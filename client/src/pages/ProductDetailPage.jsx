@@ -14,7 +14,7 @@ import {
   MapPin,
   RotateCcw,
 } from 'lucide-react';
-import api, { formatPrice } from '../services/api';
+import api, { formatPrice, resolveMediaUrl } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -223,7 +223,7 @@ export default function ProductDetailPage() {
                       : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <img src={img.url} alt={img.alt} className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(img.url)} alt={img.alt} className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -231,7 +231,7 @@ export default function ProductDetailPage() {
 
           <div className="flex-1 aspect-[3/4] bg-[#EDE8E0] overflow-hidden relative">
             <img
-              src={images[activeImage]?.url}
+              src={resolveMediaUrl(images[activeImage]?.url)}
               alt={product.name}
               className="w-full h-full object-cover"
             />

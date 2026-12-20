@@ -161,19 +161,19 @@ export default function Footer() {
               Receive private access to capsule drops, atelier previews, and 10% off your first
               ensemble with <span className="text-white font-medium">ZAVIO10</span>.
             </p>
-            <form onSubmit={handleSubscribe} className="flex gap-2">
+            <form onSubmit={handleSubscribe} className="flex gap-2 w-full min-w-0">
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#B8925A]"
+                className="flex-1 min-w-0 w-full bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#B8925A]"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-[#B8925A] hover:bg-[#a6804b] text-[#141414] px-4 py-2.5 text-xs uppercase tracking-[0.16em] font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60"
+                className="bg-[#B8925A] hover:bg-[#a6804b] text-[#141414] px-4 py-2.5 text-xs uppercase tracking-[0.16em] font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60 shrink-0"
               >
                 <span>Join</span>
                 <ArrowRight className="w-3.5 h-3.5" />

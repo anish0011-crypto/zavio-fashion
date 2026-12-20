@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import api from '../services/api';
+import api, { resolveMediaUrl } from '../services/api';
 import { useToast } from './ToastContext';
 
 const CartContext = createContext(null);
@@ -47,7 +47,7 @@ export const CartProvider = ({ children }) => {
           name: product.name,
           slug: product.slug,
           price: product.price,
-          image: product.images?.[0]?.url || '/images/prod-ivory-dress.jpg',
+          image: resolveMediaUrl(product.images?.[0]?.url),
           size: chosenSize,
           color: chosenColor,
           qty,
