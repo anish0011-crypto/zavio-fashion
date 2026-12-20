@@ -193,7 +193,7 @@ export default function ProductDetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
       {/* Breadcrumb */}
-      <nav className="text-xs uppercase tracking-[0.16em] text-[#141414]/55 mb-6 flex items-center gap-2">
+      <nav className="text-xs uppercase tracking-[0.14em] text-[#141414]/55 mb-6 flex items-center gap-2 overflow-hidden min-w-0">
         <Link to="/" className="hover:text-[#141414]">
           Home
         </Link>
@@ -320,7 +320,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="flex flex-wrap gap-2">
               {product.sizes.map((s) => {
                 const sizeEntry = product.sizeInventory?.find((item) => item.size === s);
                 const sizeOut = sizeEntry ? sizeEntry.stock <= 0 : product.stock <= 0;
@@ -333,7 +333,7 @@ export default function ProductDetailPage() {
                       setSelectedSize(s);
                       setQty(1);
                     }}
-                    className={`py-2.5 text-xs font-medium border transition-colors ${
+                    className={`min-w-[48px] px-3 py-2.5 text-xs font-medium border transition-colors ${
                       sizeOut
                         ? 'border-[#141414]/10 text-[#141414]/30 line-through cursor-not-allowed bg-[#EDE8E0]/40'
                         : selectedSize === s
@@ -430,18 +430,18 @@ export default function ProductDetailPage() {
               <MapPin className="w-3.5 h-3.5 text-[#B8925A]" />
               <span>Check Delivery &amp; Express ETA</span>
             </p>
-            <form onSubmit={handleCheckPincode} className="flex gap-2">
+            <form onSubmit={handleCheckPincode} className="flex gap-2 w-full min-w-0">
               <input
                 type="text"
                 maxLength={6}
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
                 placeholder="Enter 6-digit pincode"
-                className="flex-1 border border-[#141414]/20 px-3 py-2 text-xs focus:outline-none focus:border-[#141414]"
+                className="flex-1 min-w-0 border border-[#141414]/20 px-3 py-2 text-xs focus:outline-none focus:border-[#141414]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 border border-[#141414] text-xs uppercase tracking-wider font-semibold hover:bg-[#141414] hover:text-white transition-colors"
+                className="px-4 py-2 border border-[#141414] text-xs uppercase tracking-wider font-semibold hover:bg-[#141414] hover:text-white transition-colors shrink-0"
               >
                 Check
               </button>

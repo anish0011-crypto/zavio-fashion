@@ -195,15 +195,15 @@ export default function ShopPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <form onSubmit={handleSearchSubmit} className="relative flex-1 sm:w-64">
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0 sm:w-64">
               <Search className="w-4 h-4 text-[#141414]/45 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Filter by fabric, cut..."
-                className="w-full bg-white border border-[#141414]/20 pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-[#141414]"
+                className="w-full min-w-0 bg-white border border-[#141414]/20 pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-[#141414]"
               />
             </form>
 

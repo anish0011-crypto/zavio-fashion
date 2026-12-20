@@ -166,18 +166,18 @@ export default function CartDrawer() {
         {items.length > 0 && (
           <div className="border-t border-[#141414]/10 bg-white px-6 py-5 space-y-4">
             {/* Promo Code */}
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full min-w-0">
               <input
                 type="text"
                 value={promoInput}
                 onChange={(e) => setPromoInput(e.target.value)}
                 placeholder="Promo code (e.g. ZAVIO10)"
-                className="flex-1 border border-[#141414]/20 px-3 py-2 text-xs uppercase tracking-wider focus:outline-none focus:border-[#141414]"
+                className="flex-1 min-w-0 border border-[#141414]/20 px-3 py-2 text-xs uppercase tracking-wider focus:outline-none focus:border-[#141414]"
               />
               <button
                 type="button"
                 onClick={() => applyPromo(promoInput)}
-                className="px-4 py-2 border border-[#141414] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#141414] hover:text-white transition-colors"
+                className="px-4 py-2 border border-[#141414] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#141414] hover:text-white transition-colors shrink-0"
               >
                 Apply
               </button>

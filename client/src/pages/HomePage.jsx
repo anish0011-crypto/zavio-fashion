@@ -248,7 +248,7 @@ export default function HomePage() {
 
       {/* 5. Brand Pillars */}
       <section className="border-t border-[#141414]/10 bg-[#FAF8F5] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           <div className="space-y-2">
             <Scissors className="w-5 h-5 text-[#B8925A]" />
             <h3 className="font-editorial text-xl">Atelier Tailoring</h3>

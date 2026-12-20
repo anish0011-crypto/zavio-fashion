@@ -59,9 +59,10 @@ export default function Navbar() {
   return (
     <>
       {/* Top Announcement + Live Geofence Location Bar */}
-      <div className="bg-[#141414] text-[#FAF8F5] text-[11px] sm:text-xs py-2 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 w-full">
-        <div className="tracking-[0.12em] sm:tracking-[0.15em] uppercase truncate min-w-0 flex-1">
-          <span>{settings.announcementText}</span>
+      <div className="bg-[#141414] text-[#FAF8F5] text-[10px] sm:text-xs py-2 px-3 sm:px-4 flex items-center justify-between gap-2 w-full">
+        <div className="tracking-[0.1em] sm:tracking-[0.15em] uppercase truncate min-w-0 flex-1">
+          <span className="sm:hidden">Free Ship ₹2,999+</span>
+          <span className="hidden sm:inline">{settings.announcementText}</span>
           {settings.announcementCode && (
             <>
               <span className="hidden md:inline text-[#B8925A] mx-2">•</span>
@@ -72,29 +73,32 @@ export default function Navbar() {
 
         <button
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-[#B8925A] hover:text-[#141414] transition-colors shrink-0 max-w-full truncate"
+          className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-[#B8925A] hover:text-[#141414] transition-colors shrink-0 max-w-[54vw] sm:max-w-none truncate"
           title="View Live Geofence & Device Location"
         >
           <MapPin className="w-3 h-3 text-[#E5C999] shrink-0" />
           {locationData?.city ? (
             <span className="truncate">
-              Opened in: <strong>{locationData.city}</strong>
-              {locationData.insideGeofence ? ' · Express Zone' : ''}
+              <span className="hidden sm:inline">Opened in: </span>
+              <strong>{locationData.city}</strong>
+              {locationData.insideGeofence ? ' · Express' : ''}
             </span>
           ) : (
-            <span>{geoStatus === 'detecting' ? 'Tracking Location...' : 'Enable GPS Geofence'}</span>
+            <span className="truncate">
+              {geoStatus === 'detecting' ? 'Locating...' : 'GPS Geofence'}
+            </span>
           )}
         </button>
       </div>
 
       {/* Main Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#141414]/10 w-full">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#141414]/10 w-full">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Mobile Menu Trigger + Left Nav */}
-          <div className="flex items-center gap-3 lg:flex-1">
+          <div className="flex items-center gap-2 lg:flex-1 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-[#141414] hover:text-[#B8925A] transition-colors"
+              className="lg:hidden p-1.5 text-[#141414] hover:text-[#B8925A] transition-colors"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -115,19 +119,19 @@ export default function Navbar() {
 
           {/* Center Brand Logo */}
           <Link to="/" className="flex flex-col items-center group shrink-0">
-            <span className="font-editorial text-2xl sm:text-3xl font-semibold tracking-[0.22em] text-[#141414] group-hover:text-[#B8925A] transition-colors">
+            <span className="font-editorial text-xl sm:text-3xl font-semibold tracking-[0.16em] sm:tracking-[0.22em] text-[#141414] group-hover:text-[#B8925A] transition-colors">
               {settings.brandName}
             </span>
-            <span className="text-[9px] tracking-[0.42em] uppercase text-[#141414]/60 -mt-1">
+            <span className="text-[8px] sm:text-[9px] tracking-[0.34em] sm:tracking-[0.42em] uppercase text-[#141414]/60 -mt-1">
               {settings.brandSubName}
             </span>
           </Link>
 
           {/* Right Actions */}
-          <div className="flex items-center justify-end gap-1 sm:gap-2.5 lg:flex-1 relative">
+          <div className="flex items-center justify-end gap-0.5 sm:gap-2.5 lg:flex-1 relative shrink-0">
             <button
               onClick={() => setSearchOpen((v) => !v)}
-              className="p-2 text-[#141414] hover:text-[#B8925A] transition-colors"
+              className="p-1.5 sm:p-2 text-[#141414] hover:text-[#B8925A] transition-colors"
               aria-label="Search garments"
             >
               <Search className="w-[18px] h-[18px]" />
@@ -137,7 +141,7 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={toggleNotifDrawer}
-                className="p-2 text-[#141414] hover:text-[#B8925A] transition-colors relative"
+                className="p-1.5 sm:p-2 text-[#141414] hover:text-[#B8925A] transition-colors relative"
                 aria-label="Order Notifications"
               >
                 <Bell className="w-[18px] h-[18px]" />
@@ -217,7 +221,7 @@ export default function Navbar() {
 
             <Link
               to={user ? '/account' : '/auth'}
-              className="p-2 text-[#141414] hover:text-[#B8925A] transition-colors flex items-center gap-1.5"
+              className="p-1.5 sm:p-2 text-[#141414] hover:text-[#B8925A] transition-colors flex items-center gap-1.5"
               aria-label="Account"
             >
               <User className="w-[18px] h-[18px]" />
@@ -230,7 +234,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsCartOpen(true)}
-              className="p-2 -mr-1 text-[#141414] hover:text-[#B8925A] transition-colors relative flex items-center gap-1.5"
+              className="p-1.5 sm:p-2 text-[#141414] hover:text-[#B8925A] transition-colors relative flex items-center gap-1.5"
               aria-label="Shopping Bag"
             >
               <ShoppingBag className="w-[18px] h-[18px]" />

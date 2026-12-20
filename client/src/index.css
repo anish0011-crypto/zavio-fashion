@@ -12,11 +12,13 @@
 
 @layer base {
   html,
-  body {
+  body,
+  #root {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     background-color: #FAF8F5;
     color: #141414;
+    width: 100%;
     max-width: 100%;
     overflow-x: clip;
   }
