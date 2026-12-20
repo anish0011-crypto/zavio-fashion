@@ -58,44 +58,38 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Frozen Top Announcement + Main Navbar */}
-      <div className="fixed top-0 left-0 right-0 z-40 w-full">
-        {/* Top Announcement + Live Geofence Location Bar */}
-        <div className="bg-[#141414] text-[#FAF8F5] text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex items-center justify-between gap-2 w-full">
-          <div className="tracking-[0.12em] sm:tracking-[0.15em] uppercase truncate min-w-0 flex-1">
-            <span>{settings.announcementText}</span>
-            {settings.announcementCode && (
-              <>
-                <span className="hidden md:inline text-[#B8925A] mx-2">•</span>
-                <span className="hidden md:inline text-[#D8C5A5]">{settings.announcementCode}</span>
-              </>
-            )}
-          </div>
-
-          <button
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-[#B8925A] hover:text-[#141414] transition-colors shrink-0 max-w-[48vw] truncate"
-            title="View Live Geofence & Device Location"
-          >
-            <MapPin className="w-3 h-3 text-[#E5C999] shrink-0" />
-            {locationData?.city ? (
-              <span className="truncate">
-                <strong className="font-semibold">{locationData.city}</strong>
-                <span className="hidden sm:inline">
-                  {locationData.insideGeofence ? ' · Express Zone' : ''}
-                </span>
-              </span>
-            ) : (
-              <span className="truncate">
-                {geoStatus === 'detecting' ? 'Tracking...' : 'GPS Geofence'}
-              </span>
-            )}
-          </button>
+      {/* Top Announcement + Live Geofence Location Bar */}
+      <div className="bg-[#141414] text-[#FAF8F5] text-[11px] sm:text-xs py-2 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 w-full">
+        <div className="tracking-[0.12em] sm:tracking-[0.15em] uppercase truncate min-w-0 flex-1">
+          <span>{settings.announcementText}</span>
+          {settings.announcementCode && (
+            <>
+              <span className="hidden md:inline text-[#B8925A] mx-2">•</span>
+              <span className="hidden md:inline text-[#D8C5A5]">{settings.announcementCode}</span>
+            </>
+          )}
         </div>
 
-        {/* Main Frozen Header */}
-        <header className="bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#141414]/10 w-full">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <button
+          onClick={() => setModalOpen(true)}
+          className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-[#B8925A] hover:text-[#141414] transition-colors shrink-0 max-w-full truncate"
+          title="View Live Geofence & Device Location"
+        >
+          <MapPin className="w-3 h-3 text-[#E5C999] shrink-0" />
+          {locationData?.city ? (
+            <span className="truncate">
+              Opened in: <strong>{locationData.city}</strong>
+              {locationData.insideGeofence ? ' · Express Zone' : ''}
+            </span>
+          ) : (
+            <span>{geoStatus === 'detecting' ? 'Tracking Location...' : 'Enable GPS Geofence'}</span>
+          )}
+        </button>
+      </div>
+
+      {/* Main Sticky Header */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#141414]/10 w-full">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Mobile Menu Trigger + Left Nav */}
           <div className="flex items-center gap-3 lg:flex-1">
             <button
@@ -282,11 +276,7 @@ export default function Navbar() {
             </form>
           </div>
         )}
-        </header>
-      </div>
-
-      {/* Spacer for Frozen Header */}
-      <div className="h-[92px] sm:h-[112px] shrink-0" aria-hidden="true" />
+      </header>
 
       {/* Mobile Slide-Over Drawer */}
       {mobileMenuOpen && (
