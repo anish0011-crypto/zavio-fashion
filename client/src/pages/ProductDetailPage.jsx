@@ -13,6 +13,7 @@ import {
   Zap,
   MapPin,
   RotateCcw,
+  Share2,
 } from 'lucide-react';
 import api, { formatPrice, resolveMediaUrl } from '../services/api';
 import { useCart } from '../context/CartContext';
@@ -130,6 +131,25 @@ export default function ProductDetailPage() {
     if (!product) return;
     addToCart(product, { size: selectedSize, color: selectedColor, qty, openDrawer: false });
     navigate('/checkout');
+  };
+
+  const handleShareGarment = async () => {
+    if (!product) return;
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, text: product.description, url });
+        return;
+      } catch {
+        // User cancelled or share unsupported, fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Product link copied to clipboard');
+    } catch {
+      showToast('Copy this page link from your browser bar');
+    }
   };
 
   const handleReviewSubmit = async (e) => {
@@ -411,6 +431,15 @@ export default function ProductDetailPage() {
                     wishlisted ? 'fill-[#B8925A] text-[#B8925A]' : 'text-[#141414]'
                   }`}
                 />
+              </button>
+              <button
+                type="button"
+                onClick={handleShareGarment}
+                className="px-4 border border-[#141414]/25 hover:border-[#141414] flex items-center justify-center transition-colors"
+                aria-label="Share garment"
+                title="Share Garment"
+              >
+                <Share2 className="w-4 h-4 text-[#141414]" />
               </button>
             </div>
 

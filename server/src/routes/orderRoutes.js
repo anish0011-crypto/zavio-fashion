@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   createOrder,
+  trackPublicOrder,
   getMyOrders,
   getAllOrders,
   acceptOrder,
@@ -15,6 +16,7 @@ import { protect, optionalAuth, adminOnly } from '../middleware/auth.js';
 const router = express.Router();
 
 router.post('/', optionalAuth, createOrder);
+router.get('/track', trackPublicOrder);
 router.get('/my-orders', protect, getMyOrders);
 router.get('/', protect, adminOnly, getAllOrders);
 router.put('/:id/accept', protect, adminOnly, acceptOrder);

@@ -15,7 +15,7 @@ import {
   Check,
   Truck,
 } from 'lucide-react';
-import api, { formatPrice } from '../services/api';
+import api, { formatPrice, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -399,7 +399,7 @@ export default function AccountPage() {
                       {order.items.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-3 text-sm">
                           <img
-                            src={item.image}
+                            src={resolveMediaUrl(item.image)}
                             alt={item.name}
                             className="w-14 h-18 object-cover bg-[#EDE8E0]"
                           />

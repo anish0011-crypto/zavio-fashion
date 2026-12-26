@@ -12,6 +12,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import geoRoutes from './routes/geoRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import siteSettingsRoutes from './routes/siteSettingsRoutes.js';
+import mediaRoutes from './routes/mediaRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -60,6 +61,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/site-settings', siteSettingsRoutes);
+app.use('/api/media', mediaRoutes);
 
 // Serve built client in production
 if (process.env.NODE_ENV === 'production') {

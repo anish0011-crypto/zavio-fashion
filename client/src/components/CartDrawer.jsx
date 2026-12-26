@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, ShoppingBag, Truck, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { formatPrice } from '../services/api';
+import { formatPrice, resolveMediaUrl } from '../services/api';
 
 export default function CartDrawer() {
   const {
@@ -110,7 +110,7 @@ export default function CartDrawer() {
                 className="flex gap-4 pb-5 border-b border-[#141414]/10 last:border-none"
               >
                 <img
-                  src={item.image}
+                  src={resolveMediaUrl(item.image)}
                   alt={item.name}
                   className="w-20 h-26 object-cover bg-[#EDE8E0] shrink-0"
                 />

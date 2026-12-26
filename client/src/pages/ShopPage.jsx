@@ -17,6 +17,7 @@ export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -26,6 +27,8 @@ export default function ShopPage() {
   const sort = searchParams.get('sort') || 'newest';
   const newArrival = searchParams.get('newArrival') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
+  const inStock = searchParams.get('inStock') || '';
+  const page = Number(searchParams.get('page')) || 1;
 
   const [searchInput, setSearchInput] = useState(search);
 
@@ -42,16 +45,19 @@ export default function ShopPage() {
     if (sort) params.sort = sort;
     if (newArrival) params.newArrival = newArrival;
     if (maxPrice) params.maxPrice = maxPrice;
+    if (inStock) params.inStock = inStock;
+    if (page > 1) params.page = page;
 
     api
       .get('/products', { params })
       .then((res) => {
         setProducts(res.data.products || []);
         setTotal(res.data.pagination?.total || 0);
+        setPagination(res.data.pagination || { page: 1, pages: 1 });
       })
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
-  }, [category, search, size, sort, newArrival, maxPrice]);
+  }, [category, search, size, sort, newArrival, maxPrice, inStock, page]);
 
   useEffect(() => {
     loadProducts();
@@ -80,6 +86,7 @@ export default function ShopPage() {
     } else {
       next.set(key, value);
     }
+    if (key !== 'page') next.delete('page');
     setSearchParams(next);
   };
 
@@ -167,6 +174,19 @@ export default function ShopPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Availability */}
+      <div>
+        <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+          <input
+            type="checkbox"
+            checked={inStock === 'true'}
+            onChange={(e) => updateParam('inStock', e.target.checked ? 'true' : '')}
+            className="accent-[#141414] w-4 h-4"
+          />
+          <span className="text-xs uppercase tracking-[0.16em] font-semibold">In Stock Only</span>
+        </label>
       </div>
 
       <button
@@ -311,6 +331,30 @@ export default function ShopPage() {
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
+            </div>
+          )}
+
+          {pagination.pages > 1 && (
+            <div className="mt-10 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                disabled={pagination.page <= 1}
+                onClick={() => updateParam('page', String(pagination.page - 1))}
+                className="px-4 py-2 border border-[#141414]/25 text-xs uppercase tracking-wider disabled:opacity-40 hover:border-[#141414]"
+              >
+                Previous
+              </button>
+              <span className="text-xs tracking-wider text-[#141414]/70">
+                Page {pagination.page} of {pagination.pages}
+              </span>
+              <button
+                type="button"
+                disabled={pagination.page >= pagination.pages}
+                onClick={() => updateParam('page', String(pagination.page + 1))}
+                className="px-4 py-2 border border-[#141414]/25 text-xs uppercase tracking-wider disabled:opacity-40 hover:border-[#141414]"
+              >
+                Next
+              </button>
             </div>
           )}
         </div>

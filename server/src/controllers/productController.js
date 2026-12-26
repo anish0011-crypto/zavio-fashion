@@ -1,12 +1,6 @@
 import mongoose from 'mongoose';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import Product from '../models/Product.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
+import MediaAsset from '../models/MediaAsset.js';
 
 const MIME_TO_EXT = {
   'image/jpeg': 'jpg',
@@ -15,6 +9,8 @@ const MIME_TO_EXT = {
   'image/webp': 'webp',
   'image/gif': 'gif',
 };
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const slugify = (text) =>
   text
@@ -44,7 +40,7 @@ export const getProducts = async (req, res, next) => {
     const filter = {};
 
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       filter.$or = [
         { name: regex },
         { description: regex },
@@ -64,7 +60,7 @@ export const getProducts = async (req, res, next) => {
     }
 
     if (color) {
-      filter['colors.name'] = new RegExp(color.trim(), 'i');
+      filter['colors.name'] = new RegExp(escapeRegex(color.trim()), 'i');
     }
 
     if (minPrice || maxPrice) {
@@ -197,18 +193,22 @@ export const uploadProductImage = async (req, res, next) => {
       return res.status(400).json({ message: 'Image must be smaller than 10MB.' });
     }
 
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
     const baseName = (fileName || 'garment')
       .replace(/\.[^.]+$/, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .slice(0, 32);
-    const finalName = `${baseName || 'garment'}-${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 6)}.${ext}`;
+    const finalName = `${baseName || 'garment'}.${ext}`;
 
-    await fs.writeFile(path.join(UPLOADS_DIR, finalName), buffer);
-    res.status(201).json({ url: `/uploads/${finalName}` });
+    // Persist in MongoDB so uploaded photos survive Render/cloud container restarts
+    const asset = await MediaAsset.create({
+      fileName: finalName,
+      mimeType: mime === 'image/jpg' ? 'image/jpeg' : mime,
+      sizeBytes: buffer.length,
+      data: buffer,
+    });
+
+    res.status(201).json({ url: `/api/media/${asset._id}` });
   } catch (err) {
     next(err);
   }
@@ -253,7 +253,15 @@ export const deleteProduct = async (req, res, next) => {
 
 export const addProductReview = async (req, res, next) => {
   try {
-    const { rating, comment } = req.body;
+    const rating = Number(req.body.rating);
+    const comment = (req.body.comment || '').trim();
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ message: 'Rating must be between 1 and 5.' });
+    }
+    if (!comment) {
+      return res.status(400).json({ message: 'Please write a brief review comment.' });
+    }
+
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: 'Garment not found.' });
 

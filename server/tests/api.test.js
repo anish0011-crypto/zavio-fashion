@@ -230,10 +230,11 @@ test('Order lifecycle: user order, admin accept with phone/email notification, u
   });
   assert.equal(uploadRes.status, 201);
   const { url: uploadedUrl } = await uploadRes.json();
-  assert.ok(uploadedUrl.startsWith('/uploads/'));
+  assert.ok(uploadedUrl.startsWith('/api/media/'));
 
   const staticImgRes = await fetch(`${baseUrl}${uploadedUrl}`);
   assert.equal(staticImgRes.status, 200);
+  assert.equal(staticImgRes.headers.get('content-type'), 'image/png');
 
   // Admin creates garment with custom sizeInventory & uploaded photo; user orders & cancels exact size
   const createProdRes = await fetch(`${baseUrl}/api/products`, {
@@ -328,4 +329,23 @@ test('Order lifecycle: user order, admin accept with phone/email notification, u
   assert.equal(sitePutRes.status, 200);
   const { settings: updatedSettings } = await sitePutRes.json();
   assert.equal(updatedSettings.heroImage, uploadedUrl);
+
+  // 8. Public order tracking, regex-safe search, and wishlist ID validation
+  const trackRes = await fetch(
+    `${baseUrl}/api/orders/track?orderNumber=${encodeURIComponent(
+      sizeOrder.orderNumber
+    )}&email=arya@zaviofashion.com`
+  );
+  assert.equal(trackRes.status, 200);
+  const trackData = await trackRes.json();
+  assert.equal(trackData.order.orderNumber, sizeOrder.orderNumber);
+
+  const regexSearchRes = await fetch(`${baseUrl}/api/products?search=${encodeURIComponent('[silk(')}`);
+  assert.equal(regexSearchRes.status, 200);
+
+  const badWishlistRes = await fetch(`${baseUrl}/api/auth/wishlist/not-a-valid-id`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${custToken}` },
+  });
+  assert.equal(badWishlistRes.status, 400);
 });

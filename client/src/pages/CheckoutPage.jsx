@@ -8,7 +8,7 @@ import {
   MapPin,
   XCircle,
 } from 'lucide-react';
-import api, { formatPrice } from '../services/api';
+import api, { formatPrice, resolveMediaUrl } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -38,6 +38,23 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
+
+  // Sync user profile into checkout form if auth resolves after mount
+  useEffect(() => {
+    if (!user) return;
+    const addr = user.addresses?.[0];
+    setForm((prev) => ({
+      ...prev,
+      customerEmail: prev.customerEmail || user.email || '',
+      fullName: prev.fullName || addr?.fullName || user.name || '',
+      phone: prev.phone || addr?.phone || user.phone || '',
+      street: prev.street || addr?.street || '',
+      city: prev.city || addr?.city || locationData?.city || '',
+      state: prev.state || addr?.state || locationData?.state || '',
+      postalCode: prev.postalCode || addr?.postalCode || '',
+      country: prev.country || addr?.country || locationData?.country || 'India',
+    }));
+  }, [user, locationData]);
 
   // Reflect real-time SSE status changes on confirmation screen
   useEffect(() => {
@@ -211,7 +228,11 @@ export default function CheckoutPage() {
             {placedOrder.items.map((item, idx) => (
               <div key={idx} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-3">
-                  <img src={item.image} alt={item.name} className="w-12 h-14 object-cover" />
+                  <img
+                    src={resolveMediaUrl(item.image)}
+                    alt={item.name}
+                    className="w-12 h-14 object-cover"
+                  />
                   <div>
                     <p className="font-medium">{item.name}</p>
                     <p className="text-xs text-[#141414]/60">
@@ -236,6 +257,14 @@ export default function CheckoutPage() {
               {cancelling ? 'Cancelling...' : 'Cancel Order'}
             </button>
           )}
+          <Link
+            to={`/track-order?orderNumber=${encodeURIComponent(
+              placedOrder.orderNumber
+            )}&email=${encodeURIComponent(placedOrder.customerEmail)}`}
+            className="px-7 py-3.5 border border-[#B8925A] text-[#8F6C38] hover:bg-[#B8925A] hover:text-[#141414] text-xs uppercase tracking-[0.2em] font-semibold transition-colors"
+          >
+            Track Order
+          </Link>
           <Link
             to="/shop"
             className="px-7 py-3.5 bg-[#141414] text-[#FAF8F5] text-xs uppercase tracking-[0.2em] font-semibold"
@@ -486,7 +515,7 @@ export default function CheckoutPage() {
               {items.map((item) => (
                 <div key={item.key} className="flex gap-3 text-sm">
                   <img
-                    src={item.image}
+                    src={resolveMediaUrl(item.image)}
                     alt={item.name}
                     className="w-14 h-18 object-cover bg-[#EDE8E0] shrink-0"
                   />

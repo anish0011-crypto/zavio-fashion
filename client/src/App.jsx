@@ -18,6 +18,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import AuthPage from './pages/AuthPage';
 import AccountPage from './pages/AccountPage';
 import AdminPage from './pages/AdminPage';
+import TrackOrderPage from './pages/TrackOrderPage';
+import { Link } from 'react-router-dom';
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -55,6 +57,26 @@ export default function App() {
                         <Route path="/auth" element={<AuthPage />} />
                         <Route path="/account" element={<AccountPage />} />
                         <Route path="/admin" element={<AdminPage />} />
+                        <Route path="/track-order" element={<TrackOrderPage />} />
+                        <Route
+                          path="*"
+                          element={
+                            <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
+                              <p className="text-xs uppercase tracking-[0.25em] text-[#B8925A] font-semibold">
+                                404 — Page Not Found
+                              </p>
+                              <h1 className="font-editorial text-4xl sm:text-5xl">
+                                This Atelier Room Does Not Exist
+                              </h1>
+                              <Link
+                                to="/shop"
+                                className="inline-block px-7 py-3.5 bg-[#141414] text-[#FAF8F5] text-xs uppercase tracking-[0.2em] font-semibold"
+                              >
+                                Explore Collection
+                              </Link>
+                            </div>
+                          }
+                        />
                       </Routes>
                     </main>
                     <Footer />

@@ -4,11 +4,6 @@ import { useToast } from './ToastContext';
 
 const CartContext = createContext(null);
 
-const FALLBACK_RATES = {
-  ZAVIO10: 10,
-  WELCOME15: 15,
-};
-
 export const CartProvider = ({ children }) => {
   const { showToast } = useToast();
   const [items, setItems] = useState(() => {
@@ -22,6 +17,7 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [discountPercent, setDiscountPercent] = useState(0);
+  const [minOrderAmount, setMinOrderAmount] = useState(0);
 
   useEffect(() => {
     localStorage.setItem('zavio_cart', JSON.stringify(items));
@@ -31,12 +27,14 @@ export const CartProvider = ({ children }) => {
     const chosenSize = size || product.sizes?.[0] || 'M';
     const chosenColor = color || product.colors?.[0]?.name || 'Signature';
     const key = `${product._id}-${chosenSize}-${chosenColor}`;
+    const sizeEntry = product.sizeInventory?.find((s) => s.size === chosenSize);
+    const maxStock = sizeEntry ? sizeEntry.stock : product.stock || 20;
 
     setItems((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
         return prev.map((i) =>
-          i.key === key ? { ...i, qty: Math.min(product.stock || 20, i.qty + qty) } : i
+          i.key === key ? { ...i, qty: Math.min(maxStock, i.qty + qty), maxStock } : i
         );
       }
       return [
@@ -51,7 +49,7 @@ export const CartProvider = ({ children }) => {
           size: chosenSize,
           color: chosenColor,
           qty,
-          maxStock: product.stock || 20,
+          maxStock,
         },
       ];
     });
@@ -82,11 +80,13 @@ export const CartProvider = ({ children }) => {
     setItems([]);
     setPromoCode('');
     setDiscountPercent(0);
+    setMinOrderAmount(0);
   };
 
   const totals = useMemo(() => {
     const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const activePct = discountPercent || FALLBACK_RATES[promoCode] || 0;
+    const promoEligible = Boolean(promoCode) && subtotal >= minOrderAmount;
+    const activePct = promoEligible ? discountPercent : 0;
     const discountAmount = Math.round((subtotal * activePct) / 100);
     const discountedSubtotal = Math.max(0, subtotal - discountAmount);
     const shipping = items.length === 0 ? 0 : discountedSubtotal >= 2999 ? 0 : 199;
@@ -99,6 +99,8 @@ export const CartProvider = ({ children }) => {
     return {
       subtotal,
       discountAmount,
+      promoEligible,
+      minOrderAmount,
       shipping,
       tax,
       total,
@@ -106,13 +108,14 @@ export const CartProvider = ({ children }) => {
       remainingForFreeShipping,
       totalCount,
     };
-  }, [items, promoCode, discountPercent]);
+  }, [items, promoCode, discountPercent, minOrderAmount]);
 
   const applyPromo = async (code) => {
     const clean = code.trim().toUpperCase();
     if (!clean) {
       setPromoCode('');
       setDiscountPercent(0);
+      setMinOrderAmount(0);
       return false;
     }
     try {
@@ -122,16 +125,11 @@ export const CartProvider = ({ children }) => {
       });
       setPromoCode(data.coupon.code);
       setDiscountPercent(data.coupon.discountPercent);
+      setMinOrderAmount(data.coupon.minOrderAmount || 0);
       showToast(`Code ${data.coupon.code} applied (${data.coupon.discountPercent}% off)`);
       return true;
     } catch (err) {
-      if (FALLBACK_RATES[clean]) {
-        setPromoCode(clean);
-        setDiscountPercent(FALLBACK_RATES[clean]);
-        showToast(`Code ${clean} applied (${FALLBACK_RATES[clean]}% off)`);
-        return true;
-      }
-      showToast(err.response?.data?.message || 'Invalid promo code', 'error');
+      showToast(err.response?.data?.message || 'Invalid or expired promo code', 'error');
       return false;
     }
   };

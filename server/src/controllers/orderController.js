@@ -94,16 +94,18 @@ export const createOrder = async (req, res, next) => {
       itemsPrice += product.price * qty;
     }
 
-    // Check MongoDB Coupon first, fallback to default codes
+    // Check MongoDB Coupon directly (respect Admin pause/delete)
     const normalizedPromo = (promoCode || '').trim().toUpperCase();
     let discountPercent = 0;
     let appliedCode = '';
     if (normalizedPromo) {
-      const dbCoupon = await Coupon.findOne({ code: normalizedPromo, isActive: true });
-      if (dbCoupon && itemsPrice >= dbCoupon.minOrderAmount) {
-        discountPercent = dbCoupon.discountPercent;
-        appliedCode = dbCoupon.code;
-        await Coupon.findByIdAndUpdate(dbCoupon._id, { $inc: { usageCount: 1 } });
+      const dbCoupon = await Coupon.findOne({ code: normalizedPromo });
+      if (dbCoupon) {
+        if (dbCoupon.isActive && itemsPrice >= dbCoupon.minOrderAmount) {
+          discountPercent = dbCoupon.discountPercent;
+          appliedCode = dbCoupon.code;
+          await Coupon.findByIdAndUpdate(dbCoupon._id, { $inc: { usageCount: 1 } });
+        }
       } else if (FALLBACK_PROMO_CODES[normalizedPromo]) {
         discountPercent = FALLBACK_PROMO_CODES[normalizedPromo];
         appliedCode = normalizedPromo;
@@ -178,6 +180,30 @@ export const createOrder = async (req, res, next) => {
     });
 
     res.status(201).json({ order });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const trackPublicOrder = async (req, res, next) => {
+  try {
+    const orderNumber = (req.query.orderNumber || '').trim().toUpperCase();
+    const email = (req.query.email || '').trim().toLowerCase();
+
+    if (!orderNumber || !email) {
+      return res
+        .status(400)
+        .json({ message: 'Please provide both Order Number and Email Address.' });
+    }
+
+    const order = await Order.findOne({ orderNumber, customerEmail: email });
+    if (!order) {
+      return res.status(404).json({
+        message: 'No matching order found. Please check your Order Number and Email.',
+      });
+    }
+
+    res.json({ order });
   } catch (err) {
     next(err);
   }

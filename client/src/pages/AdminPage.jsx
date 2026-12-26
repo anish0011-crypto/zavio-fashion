@@ -24,7 +24,7 @@ import {
   Search,
   Upload,
 } from 'lucide-react';
-import api, { formatPrice, notifyCatalogUpdated } from '../services/api';
+import api, { formatPrice, notifyCatalogUpdated, resolveMediaUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -690,7 +690,11 @@ export default function AdminPage() {
                   {analytics.topProducts.map((tp, idx) => (
                     <div key={idx} className="flex items-center justify-between gap-3 text-sm">
                       <div className="flex items-center gap-3 min-w-0">
-                        <img src={tp.image} alt={tp.name} className="w-10 h-12 object-cover" />
+                        <img
+                          src={resolveMediaUrl(tp.image)}
+                          alt={tp.name}
+                          className="w-10 h-12 object-cover"
+                        />
                         <div className="min-w-0">
                           <p className="font-medium truncate">{tp.name}</p>
                           <p className="text-xs text-[#141414]/60">{tp.unitsSold} units sold</p>
@@ -843,21 +847,41 @@ export default function AdminPage() {
                       )}
 
                       {['Accepted', 'Processing'].includes(order.orderStatus) && (
+                        <>
+                          {order.orderStatus === 'Accepted' && (
+                            <button
+                              onClick={() => handleStatusChange(order._id, 'Processing')}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#141414] text-[#141414] hover:bg-[#141414] hover:text-white text-xs uppercase tracking-wider font-semibold transition-colors"
+                            >
+                              <span>Start Processing</span>
+                            </button>
+                          )}
+                          <button
+                            onClick={() => {
+                              setShipModalOrder(order);
+                              setShipForm({
+                                courierPartner: order.courierPartner || 'BlueDart Express',
+                                trackingNumber:
+                                  order.trackingNumber ||
+                                  `ZAVTRK${Math.floor(10000000 + Math.random() * 89999999)}`,
+                                estimatedDelivery: order.estimatedDelivery || '',
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141414] hover:bg-[#B8925A] text-white hover:text-[#141414] text-xs uppercase tracking-wider font-semibold transition-colors"
+                          >
+                            <Truck className="w-3.5 h-3.5" />
+                            <span>Dispatch &amp; Tracking</span>
+                          </button>
+                        </>
+                      )}
+
+                      {order.orderStatus === 'Shipped' && (
                         <button
-                          onClick={() => {
-                            setShipModalOrder(order);
-                            setShipForm({
-                              courierPartner: order.courierPartner || 'BlueDart Express',
-                              trackingNumber:
-                                order.trackingNumber ||
-                                `ZAVTRK${Math.floor(10000000 + Math.random() * 89999999)}`,
-                              estimatedDelivery: order.estimatedDelivery || '',
-                            });
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141414] hover:bg-[#B8925A] text-white hover:text-[#141414] text-xs uppercase tracking-wider font-semibold transition-colors"
+                          onClick={() => handleStatusChange(order._id, 'Delivered')}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase tracking-wider font-semibold transition-colors"
                         >
-                          <Truck className="w-3.5 h-3.5" />
-                          <span>Dispatch &amp; Tracking</span>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Mark Delivered</span>
                         </button>
                       )}
 
@@ -968,7 +992,7 @@ export default function AdminPage() {
                         <div key={idx} className="p-3 flex items-center justify-between gap-3 text-sm">
                           <div className="flex items-center gap-3 min-w-0">
                             <img
-                              src={item.image}
+                              src={resolveMediaUrl(item.image)}
                               alt={item.name}
                               className="w-11 h-14 object-cover bg-[#EDE8E0]"
                             />
@@ -1055,7 +1079,7 @@ export default function AdminPage() {
                   >
                     <div className="relative aspect-[5/4] sm:aspect-[4/5] bg-[#EDE8E0] overflow-hidden">
                       <img
-                        src={prod.images?.[0]?.url || '/images/prod-ivory-dress.jpg'}
+                        src={resolveMediaUrl(prod.images?.[0]?.url)}
                         alt={prod.name}
                         className="w-full h-full object-cover object-top"
                       />
@@ -1186,7 +1210,7 @@ export default function AdminPage() {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             <img
-                              src={prod.images?.[0]?.url || '/images/prod-ivory-dress.jpg'}
+                              src={resolveMediaUrl(prod.images?.[0]?.url)}
                               alt={prod.name}
                               className="w-10 h-12 object-cover bg-[#EDE8E0] shrink-0"
                             />
@@ -1553,7 +1577,7 @@ export default function AdminPage() {
 
               <div className="aspect-[16/9] bg-[#EDE8E0] overflow-hidden border border-[#141414]/10">
                 <img
-                  src={siteForm.heroImage}
+                  src={resolveMediaUrl(siteForm.heroImage, '/images/lookbook-silk.jpg')}
                   alt="Hero Preview"
                   className="w-full h-full object-cover object-top"
                 />
@@ -1631,7 +1655,7 @@ export default function AdminPage() {
 
               <div className="aspect-[16/9] bg-[#EDE8E0] overflow-hidden border border-[#141414]/10">
                 <img
-                  src={siteForm.lookbookImage}
+                  src={resolveMediaUrl(siteForm.lookbookImage)}
                   alt="Lookbook Preview"
                   className="w-full h-full object-cover object-top"
                 />
@@ -1697,7 +1721,7 @@ export default function AdminPage() {
                 >
                   <div className="relative aspect-[5/4] bg-[#EDE8E0]">
                     <img
-                      src={cat.image}
+                      src={resolveMediaUrl(cat.image)}
                       alt={cat.name}
                       className="w-full h-full object-cover object-top"
                     />
@@ -2176,7 +2200,7 @@ export default function AdminPage() {
                     {newProd.images.map((img, idx) => (
                       <div key={idx} className="relative w-20 h-24 border border-[#141414]/15 bg-[#EDE8E0]">
                         <img
-                          src={img.url}
+                          src={resolveMediaUrl(img.url)}
                           alt={img.alt || 'Garment preview'}
                           className="w-full h-full object-cover"
                         />

@@ -4,7 +4,7 @@ export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '
 
 export const resolveMediaUrl = (url, fallback = '/images/prod-ivory-dress.jpg') => {
   const target = url || fallback;
-  if (target.startsWith('/uploads/') && API_ORIGIN) {
+  if ((target.startsWith('/uploads/') || target.startsWith('/api/media/')) && API_ORIGIN) {
     return `${API_ORIGIN}${target}`;
   }
   return target;

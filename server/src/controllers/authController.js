@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import User from '../models/User.js';
+import Product from '../models/Product.js';
 import { generateToken } from '../middleware/auth.js';
 
 const formatUserPayload = (user) => ({
@@ -91,6 +93,14 @@ export const updateProfile = async (req, res, next) => {
 export const toggleWishlist = async (req, res, next) => {
   try {
     const { productId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({ message: 'Invalid garment ID.' });
+    }
+    const productExists = await Product.exists({ _id: productId });
+    if (!productExists) {
+      return res.status(404).json({ message: 'Garment not found.' });
+    }
+
     const user = await User.findById(req.user._id);
     if (!user) return res.status(404).json({ message: 'User not found.' });
 

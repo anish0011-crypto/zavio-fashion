@@ -355,6 +355,14 @@ export default function Navbar() {
                     <ChevronRight className="w-4 h-4 text-[#141414]/40" />
                   </Link>
                 ))}
+                <Link
+                  to="/track-order"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between py-3 text-sm uppercase tracking-[0.15em] font-medium border-b border-[#141414]/10"
+                >
+                  <span>Track Order</span>
+                  <ChevronRight className="w-4 h-4 text-[#141414]/40" />
+                </Link>
               </div>
             </div>
 

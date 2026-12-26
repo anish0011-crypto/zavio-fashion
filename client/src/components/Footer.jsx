@@ -129,7 +129,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-[#FAF8F5]/75">
               <li>
-                <Link to="/account" className="hover:text-white transition-colors">
+                <Link to="/track-order" className="hover:text-white transition-colors">
                   Order Tracking
                 </Link>
               </li>
